@@ -404,6 +404,36 @@
       });
     });
 
+    // Make ALL Quick Navigation pills ("Mục lục nhanh") work seamlessly in both Guided & Full modes!
+    detailEl.querySelectorAll(".quick-jump-pill").forEach((pill) => {
+      pill.addEventListener("click", (e) => {
+        const href = pill.getAttribute("href") || "";
+        if (!href.startsWith("#")) return;
+        const targetId = href.slice(1);
+        const targetEl = document.getElementById(targetId) || document.getElementById(`sec-block-${targetId}`);
+        if (!targetEl) return;
+        e.preventDefault();
+
+        const parentSec = targetEl.closest("section.section-block") || (targetEl.classList.contains("section-block") ? targetEl : null);
+        if (parentSec) {
+          if (isGuidedModeEnabled()) {
+            const info = classifySectionStep(parentSec);
+            currentStep = info.step;
+            applyStepVisibility(detailEl, currentStep, mod);
+          }
+          parentSec.classList.remove("is-collapsed");
+          parentSec.dataset.guidedUserToggled = "1";
+        }
+
+        requestAnimationFrame(() => {
+          const scrollTarget = parentSec || targetEl;
+          scrollTarget.scrollIntoView({ behavior: "smooth", block: "start" });
+          scrollTarget.classList.add("cmd-jump-highlight");
+          setTimeout(() => scrollTarget.classList.remove("cmd-jump-highlight"), 1600);
+        });
+      });
+    });
+
     // Mode toggle handlers
     detailEl.querySelectorAll(".guided-toggle-pill").forEach((pill) => {
       pill.addEventListener("click", () => {
