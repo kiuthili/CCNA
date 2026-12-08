@@ -5,7 +5,7 @@
 // - Network-First for /api/* requests (AI Tutor, Cloud Sync, Auth)
 // ============================================================================
 
-const CACHE_VERSION = "ccna-academy-v2026-11-23-v16";
+const CACHE_VERSION = "ccna-academy-v2026-11-23-v17";
 
 const PRECACHE_ASSETS = [
   "./",

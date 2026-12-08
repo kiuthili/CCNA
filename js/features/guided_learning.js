@@ -133,43 +133,70 @@
     return { step: 2, optional: false };
   }
 
+  function buildDigestCardHtml(digest, cardId = "guided-eli5-card") {
+    if (!digest) return "";
+    const compareRows = (digest.compare || [])
+      .map(([k, v]) => `<tr><td><strong>${k}</strong></td><td>${v}</td></tr>`)
+      .join("");
+    const cmdsHtml = (digest.mustKnowCmds || [])
+      .map((c) => `<code class="inline-code">${c}</code>`)
+      .join(" ");
+    const qc = digest.quickCheck;
+    const qcHtml = qc ? `
+      <div class="digest-quick-check">
+        <div class="dqc-q">⚡ <strong>Kiểm tra nhanh 10 giây:</strong> ${qc.q}</div>
+        <div class="dqc-opts">
+          ${qc.opts.map((o, i) => `<button type="button" class="dqc-btn" data-dqc-idx="${i}">${o}</button>`).join("")}
+        </div>
+        <div class="dqc-fb" hidden></div>
+      </div>
+    ` : "";
+
+    return `
+      <div class="core-digest-card" id="${cardId}">
+        <div class="digest-top-badge">💡 HIỂU CỐT LÕI TRONG 2 PHÚT — KHÔNG LAN MAN</div>
+        <div class="digest-oneliner">🎯 ${digest.oneLiner}</div>
+        <div class="digest-analogy"><strong>🧠 Hình dung đời thường:</strong> ${digest.analogy}</div>
+        <div class="digest-section-lbl">📌 Chỉ cần nhớ đúng ${digest.bullets.length} ý này:</div>
+        <ul class="digest-bullets">${digest.bullets.map((b) => `<li>${b}</li>`).join("")}</ul>
+        ${compareRows ? `
+          <div class="digest-section-lbl">⚔️ Phân biệt nhanh cái hay nhầm:</div>
+          <table class="tech-table digest-mini-table"><tbody>${compareRows}</tbody></table>
+        ` : ""}
+        ${cmdsHtml ? `<div class="digest-cmds"><strong>⌨️ Ghi nhớ nhanh:</strong> ${cmdsHtml}</div>` : ""}
+        ${qcHtml}
+      </div>
+    `;
+  }
+
+  function bindQuickCheckEvents(rootEl, qc) {
+    if (!rootEl || !qc) return;
+    rootEl.querySelectorAll(".dqc-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.dqcIdx);
+        const ok = idx === qc.ans;
+        rootEl.querySelectorAll(".dqc-btn").forEach((b, i) => {
+          b.disabled = true;
+          if (i === qc.ans) b.classList.add("correct");
+          else if (i === idx && !ok) b.classList.add("wrong");
+        });
+        const fb = rootEl.querySelector(".dqc-fb");
+        if (fb) {
+          fb.hidden = false;
+          fb.className = `dqc-fb ${ok ? "ok" : "err"}`;
+          fb.innerHTML = `${ok ? "✅ <strong>Chính xác!</strong>" : "💡 <strong>Chưa đúng lắm:</strong>"} ${qc.why}`;
+        }
+        if (ok && typeof window.awardCcnaXp === "function") {
+          window.awardCcnaXp(10, "Hiểu đúng cốt lõi!");
+        }
+      });
+    });
+  }
+
   function buildQuickSummaryCardHtml(mod) {
     if (!mod) return "";
     const digest = window.CCNA_CORE_DIGEST && window.CCNA_CORE_DIGEST[mod.id];
-    if (digest) {
-      const compareRows = (digest.compare || [])
-        .map(([k, v]) => `<tr><td><strong>${k}</strong></td><td>${v}</td></tr>`)
-        .join("");
-      const cmdsHtml = (digest.mustKnowCmds || [])
-        .map((c) => `<code class="inline-code">${c}</code>`)
-        .join(" ");
-      const qc = digest.quickCheck;
-      const qcHtml = qc ? `
-        <div class="digest-quick-check" id="digest-quick-check">
-          <div class="dqc-q">⚡ <strong>Kiểm tra nhanh 10 giây:</strong> ${qc.q}</div>
-          <div class="dqc-opts">
-            ${qc.opts.map((o, i) => `<button type="button" class="dqc-btn" data-dqc-idx="${i}">${o}</button>`).join("")}
-          </div>
-          <div class="dqc-fb" id="dqc-fb" hidden></div>
-        </div>
-      ` : "";
-
-      return `
-        <div class="core-digest-card" id="guided-eli5-card">
-          <div class="digest-top-badge">💡 HIỂU CỐT LÕI TRONG 2 PHÚT — KHÔNG LAN MAN</div>
-          <div class="digest-oneliner">🎯 ${digest.oneLiner}</div>
-          <div class="digest-analogy"><strong>🧠 Hình dung đời thường:</strong> ${digest.analogy}</div>
-          <div class="digest-section-lbl">📌 Chỉ cần nhớ đúng ${digest.bullets.length} ý này:</div>
-          <ul class="digest-bullets">${digest.bullets.map((b) => `<li>${b}</li>`).join("")}</ul>
-          ${compareRows ? `
-            <div class="digest-section-lbl">⚔️ Phân biệt nhanh cái hay nhầm:</div>
-            <table class="tech-table digest-mini-table"><tbody>${compareRows}</tbody></table>
-          ` : ""}
-          ${cmdsHtml ? `<div class="digest-cmds"><strong>⌨️ Ghi nhớ nhanh:</strong> ${cmdsHtml}</div>` : ""}
-          ${qcHtml}
-        </div>
-      `;
-    }
+    if (digest) return buildDigestCardHtml(digest, "guided-eli5-card");
 
     const concepts = (mod.keyConcepts_vi || mod.keyConcepts || []).slice(0, 3);
     const bullets = concepts.map((c) => {
@@ -188,6 +215,62 @@
         <ul class="guided-eli5-list">${bullets || `<li>${(mod.overview_vi || "").substring(0, 220)}...</li>`}</ul>
       </div>
     `;
+  }
+
+  // Streamline long-form concept paragraphs in Step 2 (Add "Xem chi tiết ▾" on >260 char items)
+  function streamlineLongConceptItems(detailEl) {
+    detailEl.querySelectorAll("#sec-block-overview .concept-list li, #sec-block-overview ul li").forEach((li) => {
+      if (li.dataset.streamlined === "1") return;
+      const fullText = li.textContent || "";
+      if (fullText.length < 270) return;
+      li.dataset.streamlined = "1";
+      const fullHtml = li.innerHTML;
+      const colonIdx = fullText.indexOf(":");
+      const lead = colonIdx > 0 && colonIdx < 95 ? fullText.slice(0, colonIdx) : fullText.slice(0, 85);
+      const preview = fullText.slice(colonIdx > 0 && colonIdx < 95 ? colonIdx + 1 : 85, 220).trim();
+      li.innerHTML = `
+        <div class="concept-compact-wrap">
+          <div><strong>${lead}:</strong> ${preview}... <button type="button" class="concept-expand-btn">Xem chi tiết ▾</button></div>
+          <div class="concept-full-wrap" hidden>${fullHtml} <button type="button" class="concept-collapse-btn">Thu gọn ▴</button></div>
+        </div>
+      `;
+      li.querySelector(".concept-expand-btn")?.addEventListener("click", () => {
+        li.querySelector(".concept-compact-wrap > div:first-child").hidden = true;
+        li.querySelector(".concept-full-wrap").hidden = false;
+      });
+      li.querySelector(".concept-collapse-btn")?.addEventListener("click", () => {
+        li.querySelector(".concept-compact-wrap > div:first-child").hidden = false;
+        li.querySelector(".concept-full-wrap").hidden = true;
+      });
+    });
+  }
+
+  // Streamline all 35 Packet Tracer Lab Cards (Collapse heavy text walls by default so Topology + PDU + CLI shine!)
+  function streamlineAllLabCards(detailEl) {
+    detailEl.querySelectorAll(".pt-lab-card").forEach((card) => {
+      if (card.dataset.labStreamlined === "1") return;
+      card.dataset.labStreamlined = "1";
+      // Auto-collapse giant <details> blocks (Beginner Walkthrough & Full CLI Explain Table) so user opens only when needed
+      card.querySelectorAll("details.lab-cli-explain-details[open]").forEach((det) => {
+        det.removeAttribute("open");
+      });
+    });
+  }
+
+  // Inject 2-Minute Core Digest into 10 Exam Mastery Domains
+  function enhanceMasteryDomainsWithDigest(detailEl) {
+    if (typeof currentMode === "undefined" || currentMode !== "mastery") return;
+    const masteryId = typeof activeMasteryId !== "undefined" ? activeMasteryId : 0;
+    if (masteryId <= 0) return;
+    if (detailEl.querySelector("#mastery-core-digest-card")) return;
+
+    const digest = window.CCNA_MASTERY_DIGEST && window.CCNA_MASTERY_DIGEST[masteryId];
+    const headerEl = detailEl.querySelector(".module-header");
+    if (!digest || !headerEl) return;
+
+    headerEl.insertAdjacentHTML("afterend", buildDigestCardHtml(digest, "mastery-core-digest-card"));
+    const cardEl = detailEl.querySelector("#mastery-core-digest-card");
+    bindQuickCheckEvents(cardEl, digest.quickCheck);
   }
 
   function applyStepVisibility(detailEl, stepNum, mod) {
@@ -245,7 +328,11 @@
     const detailEl = document.getElementById("module-detail");
     if (!detailEl) return;
 
-    // Only apply to Theory Module pages (has .module-header and sec-block-overview or sec-block-quiz)
+    // Always streamline Labs & Mastery Domains across the whole site
+    streamlineAllLabCards(detailEl);
+    enhanceMasteryDomainsWithDigest(detailEl);
+
+    // Only apply 4-Step Guided Mode to Theory Module pages
     const isTheoryModule = !!detailEl.querySelector("#sec-block-overview, #sec-block-quiz") &&
       (typeof currentMode === "undefined" || currentMode === "modules") &&
       (!window.currentAcademySection || window.currentAcademySection === "modules" || window.currentAcademySection === "fundamentals");
@@ -265,6 +352,7 @@
     }
 
     humanizeHeadingsForVietnamese(detailEl);
+    streamlineLongConceptItems(detailEl);
 
     const headerEl = detailEl.querySelector(".module-header");
     if (!headerEl) return;
@@ -297,27 +385,7 @@
     // Wire interactive 10-second Quick Check inside Core Digest card
     const digestData = mod && window.CCNA_CORE_DIGEST && window.CCNA_CORE_DIGEST[mod.id];
     if (digestData && digestData.quickCheck) {
-      const qc = digestData.quickCheck;
-      detailEl.querySelectorAll(".dqc-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const idx = Number(btn.dataset.dqcIdx);
-          const ok = idx === qc.ans;
-          detailEl.querySelectorAll(".dqc-btn").forEach((b, i) => {
-            b.disabled = true;
-            if (i === qc.ans) b.classList.add("correct");
-            else if (i === idx && !ok) b.classList.add("wrong");
-          });
-          const fb = detailEl.querySelector("#dqc-fb");
-          if (fb) {
-            fb.hidden = false;
-            fb.className = `dqc-fb ${ok ? "ok" : "err"}`;
-            fb.innerHTML = `${ok ? "✅ <strong>Chính xác!</strong>" : "💡 <strong>Chưa đúng lắm:</strong>"} ${qc.why}`;
-          }
-          if (ok && typeof window.awardCcnaXp === "function") {
-            window.awardCcnaXp(10, "Hiểu đúng cốt lõi!");
-          }
-        });
-      });
+      bindQuickCheckEvents(detailEl.querySelector("#guided-eli5-card"), digestData.quickCheck);
     }
 
     const footerHtml = `

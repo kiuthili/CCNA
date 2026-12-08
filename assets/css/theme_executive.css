@@ -1911,3 +1911,25 @@ body {
 .dqc-fb { margin-top: 0.6rem; font-size: 0.82rem; line-height: 1.5; }
 .dqc-fb.ok { color: #059669; }
 .dqc-fb.err { color: #b45309; }
+
+
+/* Expand/Collapse inline buttons for streamlined long concepts (v17) */
+.concept-expand-btn,
+.concept-collapse-btn {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 5px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-page);
+  color: var(--exec-blue);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.concept-expand-btn:hover,
+.concept-collapse-btn:hover {
+  background: var(--exec-navy);
+  border-color: var(--exec-navy);
+  color: #ffffff;
+}

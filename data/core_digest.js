@@ -355,3 +355,214 @@ window.CCNA_CORE_DIGEST = {
     }
   }
 };
+
+
+// ============================================================================
+// 10 EXAM MASTERY & ENTERPRISE DOMAINS — ZERO-FLUFF 2-MINUTE CORE DIGESTS
+// ============================================================================
+window.CCNA_MASTERY_DIGEST = {
+  1: {
+    oneLiner: "Chuyên đề 1 (20% đề thi): Chia phòng ban bằng VLAN, nối nhiều VLAN qua 1 dây Trunk (802.1Q), chống vòng lặp bằng STP và gộp dây bằng EtherChannel.",
+    analogy: "VLAN giống xây tường ngăn các phòng trong 1 tòa nhà; Trunk giống hành lang chung có gắn thẻ tên phòng (802.1Q); STP giống bảo vệ khóa 1 cửa dự phòng để khỏi đi vòng tròn vô tận.",
+    bullets: [
+      "<strong>Access Port</strong>: Cắm 1 máy tính/máy in, chỉ thuộc <strong>1 VLAN duy nhất</strong>.",
+      "<strong>Trunk Port (802.1Q)</strong>: Nối Switch&ndash;Switch hoặc Switch&ndash;Router, chở <strong>nhiều VLAN cùng lúc</strong> (gắn thẻ 4-byte).",
+      "<strong>STP / RSTP (802.1w)</strong>: Tự động khóa 1 cổng dự phòng (Blocking) để chống Broadcast Storm; bầu <strong>Root Bridge</strong> theo Priority nhỏ nhất (mặc định 32768).",
+      "<strong>EtherChannel (LACP)</strong>: Gộp 2&ndash;8 dây mạng vật lý thành 1 đường logic nhân đôi băng thông mà không bị STP chặn."
+    ],
+    compare: [
+      ["LACP (Chuẩn IEEE)", "mode active / passive — dùng cho mọi hãng Switch"],
+      ["PAgP (Độc quyền Cisco)", "mode desirable / auto — chỉ chạy giữa Switch Cisco"]
+    ],
+    mustKnowCmds: ["switchport mode access / trunk", "show vlan brief", "show interfaces trunk", "show spanning-tree"],
+    quickCheck: {
+      q: "Chuẩn quốc tế dùng để gắn thẻ VLAN khi truyền nhiều VLAN qua 1 đường dây Trunk là gì?",
+      opts: ["IEEE 802.1Q", "IEEE 802.11", "ARP"],
+      ans: 0,
+      why: "IEEE 802.1Q chèn thêm thẻ 4 byte chứa VLAN ID vào khung tin Ethernet khi đi qua cổng Trunk."
+    }
+  },
+  2: {
+    oneLiner: "Chuyên đề 2: Kiến trúc Wi-Fi doanh nghiệp dùng Bộ điều khiển tập trung (WLC) quản lý hàng trăm cục phát (Lightweight AP) qua đường hầm CAPWAP.",
+    analogy: "Thay vì trèo lên trần nhà cấu hình từng cục Wi-Fi lẻ, WLC là 'bộ não trung tâm' điều khiển toàn bộ các cục AP cùng lúc chỉ bằng 1 cú click!",
+    bullets: [
+      "<strong>Autonomous AP vs Lightweight AP (LAP)</strong>: LAP không tự chạy mà kết nối về WLC qua đường hầm <strong>CAPWAP</strong> (UDP 5246/5247).",
+      "<strong>2.4 GHz vs 5 GHz</strong>: 2.4 GHz xuyên tường xa nhưng chỉ có 3 kênh không trùng (<strong>1, 6, 11</strong>); 5 GHz siêu nhanh, ít nhiễu nhưng tầm phủ ngắn hơn.",
+      "<strong>Bảo mật Wi-Fi chuẩn thi</strong>: <strong>WPA2/WPA3-Personal</strong> (dùng chung 1 mật khẩu PSK); <strong>WPA2/WPA3-Enterprise</strong> (mỗi nhân viên 1 tài khoản qua 802.1X + RADIUS)."
+    ],
+    compare: [
+      ["2.4 GHz (Kênh 1, 6, 11)", "Phủ xa, xuyên tường tốt, dễ nhiễu sóng"],
+      ["5 GHz", "Tốc độ cao, nhiều kênh sạch, tầm phủ hẹp hơn"]
+    ],
+    mustKnowCmds: ["CAPWAP Control: UDP 5246", "CAPWAP Data: UDP 5247", "802.1X + RADIUS cho Enterprise Wi-Fi"],
+    quickCheck: {
+      q: "Trên băng tần Wi-Fi 2.4 GHz, 3 kênh nào KHÔNG bị chồng lấn sóng lên nhau?",
+      opts: ["Kênh 1, 6 và 11", "Kênh 1, 2 và 3", "Kênh 3, 7 và 10"],
+      ans: 0,
+      why: "Kênh 1, 6 và 11 cách nhau đủ độ rộng 20MHz nên không gây nhiễu chồng kênh."
+    }
+  },
+  3: {
+    oneLiner: "Chuyên đề 3 (25% đề thi — NẶNG ĐIỂM NHẤT): Router chọn đường đi theo Prefix dài nhất (LPM), định tuyến động OSPF và dự phòng Gateway bằng HSRP.",
+    analogy: "Khi có 2 tấm bản đồ chỉ về cùng 1 địa chỉ, Router luôn tin tấm bản đồ chi tiết nhất (Prefix /28 thắng /24). HSRP giống có 2 cửa thoát hiểm nhưng dùng chung 1 biển chỉ dẫn ảo!",
+    bullets: [
+      "<strong>Quy tắc chọn đường của Router</strong>: 1) <strong>Longest Prefix Match (LPM)</strong> thắng tuyệt đối (/28 thắng /24) &rarr; 2) Nếu cùng Prefix, chọn <strong>AD nhỏ nhất</strong> (Static=1, OSPF=110) &rarr; 3) Nếu cùng giao thức, chọn <strong>Metric (Cost) nhỏ nhất</strong>.",
+      "<strong>OSPFv2 (Area 0)</strong>: Giao thức Link-State nhanh, dùng Wildcard Mask, bầu <strong>Router-ID</strong> theo thứ tự: Lệnh tay &rarr; Loopback cao nhất &rarr; IP vật lý cao nhất.",
+      "<strong>HSRP (FHRP)</strong>: 2 Router dùng chung 1 <strong>Virtual IP</strong> làm Default Gateway; Router Active chết thì Standby tự lên thay trong vài giây."
+    ],
+    compare: [
+      ["Static Route (AD = 1)", "Cấu hình tay, nhẹ, dùng cho Default Route (0.0.0.0/0)"],
+      ["OSPF (AD = 110)", "Tự học đường đi khi mạng lớn, tự đổi đường khi đứt cáp"]
+    ],
+    mustKnowCmds: ["ip route 0.0.0.0 0.0.0.0 <Next-Hop>", "router ospf 1 -> network <IP> <Wildcard> area 0", "show ip ospf neighbor"],
+    quickCheck: {
+      q: "Router có 2 tuyến đến 10.1.1.5: OSPF học được `10.1.1.0/26` (AD 110) và Static `10.1.1.0/24` (AD 1). Router chọn đường nào?",
+      opts: ["10.1.1.0/26 (vì Prefix /26 dài hơn /24 — quy tắc LPM)", "10.1.1.0/24 (vì Static có AD = 1 nhỏ hơn)", "Cân bằng tải cả hai"],
+      ans: 0,
+      why: "Longest Prefix Match (LPM) LUÔN được xét TRƯỚC Administrative Distance!"
+    }
+  },
+  4: {
+    oneLiner: "Chuyên đề 4 (10% đề thi): Các dịch vụ IP thiết yếu trong doanh nghiệp — NAT/PAT ra Internet, NTP đồng bộ giờ, Syslog ghi log, SNMP giám sát và QoS ưu tiên băng thông.",
+    analogy: "NAT/PAT như tổng đài công ty dùng 1 số hotline chung (IP Public) cho 100 nhân viên gọi ra ngoài; Syslog là camera hộp đen ghi lại mọi sự cố!",
+    bullets: [
+      "<strong>PAT (NAT Overload)</strong>: Dùng 1 IP Public + số Port khác nhau để cho hàng trăm PC Private cùng ra Internet.",
+      "<strong>NTP (UDP 123)</strong>: Đồng bộ đồng hồ toàn bộ Router/Switch khớp nhau từng giây để đối chiếu Log khi có tấn công.",
+      "<strong>Syslog (UDP 514)</strong>: Có <strong>8 mức độ từ 0 đến 7</strong> (0 = Emergency nặng nhất, 7 = Debugging chi tiết nhất).",
+      "<strong>QoS</strong>: Ưu tiên gói thoại/video (Voice/Zoom) đi trước file download nặng."
+    ],
+    compare: [
+      ["Inside Local", "IP Private thật của máy tính trong LAN (VD: 192.168.1.10)"],
+      ["Inside Global", "IP Public đại diện sau khi qua NAT ra ngoài (VD: 203.0.113.2)"]
+    ],
+    mustKnowCmds: ["ip nat inside source list 1 interface g0/1 overload", "show ip nat translations", "ntp server <IP>"],
+    quickCheck: {
+      q: "Trong 8 mức độ Syslog (0 đến 7), mức nào là nghiêm trọng nhất (hệ thống sập không dùng được)?",
+      opts: ["Level 0 (Emergency)", "Level 7 (Debugging)", "Level 4 (Warning)"],
+      ans: 0,
+      why: "Số Syslog càng NHỎ thì mức độ càng NGUY HIỂM (0 = Emergency, 7 = Debugging)."
+    }
+  },
+  5: {
+    oneLiner: "Chuyên đề 5 (10% đề thi): Tự động hóa mạng (SDN, REST API, JSON, Ansible/Terraform) giúp quản trị 1.000 thiết bị bằng code thay vì gõ tay từng con.",
+    analogy: "Gõ CLI thủ công giống viết tay 500 lá thư giống nhau; còn Automation (Ansible/REST API) giống bấm 1 nút gửi tự động cho cả 500 máy trong 10 giây!",
+    bullets: [
+      "<strong>SDN (Software-Defined Networking)</strong>: Tách bộ não quyết định đường đi (<strong>Control Plane</strong>) lên 1 Controller trung tâm (như Cisco Catalyst Center), Switch/Router chỉ lo chuyển gói (Data Plane).",
+      "<strong>REST API (CRUD)</strong>: <code>GET</code> (Đọc), <code>POST</code> (Tạo mới), <code>PUT</code> (Cập nhật), <code>DELETE</code> (Xóa) — dữ liệu trả về dạng <strong>JSON</strong> (<code>{\"key\": \"value\"}</code>).",
+      "<strong>Ansible</strong>: Công cụ tự động hóa <strong>Agentless</strong> (không cần cài phần mềm lên Router/Switch, chạy thẳng qua SSH + file YAML)."
+    ],
+    compare: [
+      ["Ansible", "Không cần cài Agent (Agentless), dùng SSH + YAML, cơ chế Push"],
+      ["Puppet / Chef", "Cần cài Agent trên thiết bị (Agent-based), cơ chế Pull"]
+    ],
+    mustKnowCmds: ["HTTP Methods: GET (Read), POST (Create), PUT (Update), DELETE (Delete)"],
+    quickCheck: {
+      q: "Công cụ tự động hóa mạng nào hoạt động theo kiểu Agentless (không cần cài Agent lên thiết bị) và chạy qua SSH?",
+      opts: ["Ansible", "Puppet", "SNMPv1"],
+      ans: 0,
+      why: "Ansible nổi tiếng nhất trong đề thi CCNA vì chạy Agentless qua SSH và viết kịch bản bằng YAML."
+    }
+  },
+  6: {
+    oneLiner: "Chuyên đề 6: Cẩm nang thực chiến đi làm Kỹ sư Mạng & 50+ câu hỏi phỏng vấn hay gặp nhất từ Intern đến Junior/Middle.",
+    analogy: "Thi đỗ CCNA giúp bạn qua vòng CV; nắm chắc quy trình xử lý sự cố và cách trả lời phỏng vấn thực tế giúp bạn nhận Offer lương cao!",
+    bullets: [
+      "<strong>Quy trình xử lý sự cố chuẩn 5 bước</strong>: Hỏi triệu chứng &rarr; Kiểm tra Layer 1&ndash;3 (<code>ipconfig</code>, <code>ping</code>, <code>tracert</code>) &rarr; Kiểm tra Switch/Router &rarr; Sửa &amp; Test lại &rarr; Ghi biên bản.",
+      "<strong>Câu hỏi phỏng vấn kinh điển</strong>: 'Gõ google.com trên trình duyệt, chuyện gì xảy ra ở từng tầng?' (DNS &rarr; ARP &rarr; TCP 3-way &rarr; TLS/HTTPS).",
+      "<strong>Thái độ kỹ sư chuyên nghiệp</strong>: Luôn <code>show run</code> backup cấu hình trước khi sửa bất kỳ thiết bị Production nào!"
+    ],
+    compare: [
+      ["Kiến thức đi thi", "Nhớ chính xác AD, Timer, Port, Subnetting nhanh"],
+      ["Kỹ năng đi làm", "Đọc sơ đồ rack, tra log, cấu hình VLAN/VPN/Firewall, backup định kỳ"]
+    ],
+    mustKnowCmds: ["Luôn backup cấu hình trước khi thay đổi trên hệ thống đang chạy (Production)!"],
+    quickCheck: {
+      q: "Trước khi thay đổi cấu hình Firewall hoặc Core Switch đang chạy cho 200 nhân viên, việc BẮT BUỘC làm đầu tiên là gì?",
+      opts: ["Backup cấu hình hiện tại (running-config) & lên kế hoạch Rollback", "Tắt nguồn thiết bị luôn", "Xóa hết VLAN cũ"],
+      ans: 0,
+      why: "Luôn có bản sao lưu để khôi phục ngay lập tức nếu cấu hình mới gây sự cố."
+    }
+  },
+  7: {
+    oneLiner: "Chuyên đề 7: Các cập nhật MỚI NHẤT của đề thi Cisco CCNA 200-301 v1.1 — AI tạo sinh (GenAI) trong vận hành mạng, Terraform IaC và các tính năng bảo vệ STP.",
+    analogy: "Đây là những câu hỏi 'ăn điểm mới' trong đề thi hiện đại mà giáo trình cũ 2020 không hề có!",
+    bullets: [
+      "<strong>Root Guard</strong>: Chặn không cho Switch lạ cắm vào chiếm quyền Root Bridge (nếu nhận BPDU tốt hơn &rarr; đưa cổng vào <code>root-inconsistent</code>).",
+      "<strong>Loop Guard</strong>: Chống vòng lặp khi cáp quang bị đứt 1 chiều (mất nhận BPDU &rarr; giữ cổng ở <code>loop-inconsistent</code> thay vì mở Forwarding).",
+      "<strong>Terraform (IaC)</strong>: Dùng file code khai báo (HCL) để dựng hạ tầng Cloud/Mạng tự động và đồng nhất.",
+      "<strong>AI / Machine Learning trong mạng</strong>: Dự đoán sự cố trước khi sập (Predictive Analytics) và hỗ trợ phân tích log tự động."
+    ],
+    compare: [
+      ["BPDU Guard", "Đặt trên cổng cắm PC (PortFast) — nhận bất kỳ BPDU nào là khóa err-disabled"],
+      ["Root Guard", "Đặt trên cổng nối Switch khác — chặn Switch đó cướp ngôi Root Bridge"]
+    ],
+    mustKnowCmds: ["spanning-tree guard root", "spanning-tree guard loop", "spanning-tree bpduguard enable"],
+    quickCheck: {
+      q: "Tính năng STP nào ngăn không cho một Switch mới cắm vào cướp mất quyền Root Bridge của Switch lõi?",
+      opts: ["Root Guard", "PortFast", "DHCP Snooping"],
+      ans: 0,
+      why: "Root Guard chặn các BPDU ưu tiên cao hơn đi vào cổng, giữ vững vị trí Root Bridge."
+    }
+  },
+  8: {
+    oneLiner: "Chuyên đề 8: Nhận diện thực tế 100% mặt trước/mặt sau Switch, Router, SFP quang, Patch Panel và quy chuẩn đi dây tủ Rack ngoài đời thật.",
+    analogy: "Học Packet Tracer chỉ thấy icon vuông tròn; chuyên đề này giúp bạn đứng trước tủ Rack thật không bị bỡ ngỡ, nhìn phát biết ngay cổng nào cắm dây gì!",
+    bullets: [
+      "<strong>Mặt trước Switch</strong>: 24/48 cổng RJ-45 đồng (cắm PC/AP/Camera) + 2&ndash;4 khe <strong>SFP/SFP+</strong> bên phải (cắm module quang Uplink).",
+      "<strong>Mặt sau Router/Switch</strong>: Cổng <strong>Console</strong> (màu xanh dương nhạt RJ-45 hoặc USB mini), nguồn điện dự phòng, quạt tản nhiệt.",
+      "<strong>Patch Panel</strong>: Bảng trung gian giúp cố định dây âm tường gọn gàng, chỉ dùng dây Patch Cord ngắn (0.5m&ndash;1m) nối xuống Switch."
+    ],
+    compare: [
+      ["Module SFP (1G) / SFP+ (10G)", "Cắm vào khe quang trên Switch để nối dây nhảy quang LC-LC"],
+      ["Cổng PoE (Power over Ethernet)", "Vừa truyền mạng vừa cấp điện 48V cho Wi-Fi AP, Camera IP, IP Phone"]
+    ],
+    mustKnowCmds: ["Luôn dán nhãn 2 đầu dây cáp (Labeling) khi đi dây tủ Rack doanh nghiệp!"],
+    quickCheck: {
+      q: "Công nghệ nào cho phép cấp điện trực tiếp qua dây cáp mạng RJ-45 cho Wi-Fi Access Point và Camera IP?",
+      opts: ["PoE (Power over Ethernet — 802.3af/at)", "ARP", "VLAN Trunking"],
+      ans: 0,
+      why: "Switch PoE cấp nguồn điện DC trực tiếp trên dây đồng UTP, không cần kéo ổ điện lên trần nhà."
+    }
+  },
+  9: {
+    oneLiner: "Chuyên đề 9: Quy đổi kiến thức Cisco sang các hãng phổ biến nhất tại công ty Việt Nam — HPE Aruba (Web GUI), MikroTik (Winbox) và Firewall FortiGate.",
+    analogy: "Hiểu bản chất VLAN/Routing rồi thì đổi từ Cisco sang Aruba hay MikroTik giống như biết lái xe Toyota rồi chuyển sang lái Honda — chỉ khác chỗ đặt nút bấm!",
+    bullets: [
+      "<strong>HPE Aruba Switch (Web GUI)</strong>: Cổng Access (Cisco) = <strong>Untagged (U)</strong>; Cổng Trunk (Cisco) = <strong>Tagged (T)</strong>.",
+      "<strong>MikroTik RouterOS (Winbox)</strong>: Cực mạnh về quay PPPoE, gộp băng thông nhiều nhà mạng (PCC Load Balancing) và Hotspot.",
+      "<strong>FortiGate Firewall</strong>: Quản trị trực quan theo Policy (Source Zone &rarr; Destination Zone &rarr; Action Allow/Deny + NAT)."
+    ],
+    compare: [
+      ["Cisco CLI", "switchport mode access / switchport mode trunk"],
+      ["Aruba / UniFi Web GUI", "Untagged (U) cho PC / Tagged (T) cho đường Trunk"]
+    ],
+    mustKnowCmds: ["Quy tắc vàng đa hãng: Access = Untagged (U), Trunk = Tagged (T)"],
+    quickCheck: {
+      q: "Trên giao diện Web GUI của Switch HPE Aruba, cổng nối xuống máy tính PC (tương đương Access Port của Cisco) phải chọn ký hiệu nào?",
+      opts: ["Untagged (U)", "Tagged (T)", "Forbidden (F)"],
+      ans: 0,
+      why: "Máy tính PC không hiểu thẻ 802.1Q nên cổng cắm PC luôn là Untagged (U); chỉ cổng Trunk mới là Tagged (T)."
+    }
+  },
+  10: {
+    oneLiner: "Chuyên đề 10: Triển khai & xử lý sự cố thiết bị ngoại vi văn phòng thực tế — Máy in mạng (Port 9100), Máy Scan SMB, Máy in Bill POS, IP Phone và Quản trị từ xa RMM.",
+    analogy: "Đây là những việc IT Helpdesk & Network Admin gặp MỖI NGÀY ở công ty — biết các mẹo này là xử lý gọn trong 2 phút!",
+    bullets: [
+      "<strong>Máy in mạng (MFP)</strong>: Luôn đặt <strong>IP tĩnh</strong> và cài bằng <strong>Standard TCP/IP Port (RAW 9100)</strong> — tránh cổng WSD hay bị lỗi báo Offline ảo.",
+      "<strong>Máy Scan mạng</strong>: Đẩy file thẳng vào thư mục chia sẻ trên PC qua giao thức <strong>SMB (TCP 445)</strong>.",
+      "<strong>Điện thoại IP Phone (VoIP)</strong>: Cắm 1 dây PoE từ Switch vào cổng <code>SW</code>, rồi nối cổng <code>PC</code> sang máy tính &rarr; tiết kiệm 50% dây mạng!",
+      "<strong>Hỗ trợ từ xa</strong>: RDP (TCP 3389 qua VPN), RustDesk/AnyDesk, và Wake-on-LAN (UDP 7/9) bật máy từ xa."
+    ],
+    compare: [
+      ["Standard TCP/IP Port (RAW 9100)", "Ổn định 100%, không bao giờ bị lỗi máy in Offline ảo"],
+      ["WSD Port (Mặc định Windows)", "Hay mất kết nối khi đổi IP hoặc ngủ đông — nên tránh"]
+    ],
+    mustKnowCmds: ["Mẹo máy in bill POS: Tắt nguồn -> Giữ nút FEED -> Bật nguồn để in phiếu Self-Test xem IP!"],
+    quickCheck: {
+      q: "Khi cài đặt máy in mạng cho văn phòng trên Windows, nên chọn loại cổng nào để ổn định nhất và tránh lỗi báo Offline ảo?",
+      opts: ["Standard TCP/IP Port (RAW 9100)", "WSD Port", "LPT1"],
+      ans: 0,
+      why: "Standard TCP/IP Port kết nối trực tiếp tới IP tĩnh của máy in qua TCP 9100, cực kỳ ổn định."
+    }
+  }
+};
