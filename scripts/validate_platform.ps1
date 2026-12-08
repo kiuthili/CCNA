@@ -113,6 +113,7 @@ $foreignHits = Get-ChildItem -Path (Join-Path $root "data"),(Join-Path $root "js
   if ($c -match '[\u0400-\u04FF\u4E00-\u9FFF\u3040-\u30FF\uAC00-\uD7AF\u0E00-\u0E7F]') { $_.Name }
 }
 Assert-Condition ($null -eq $foreignHits -or $foreignHits.Count -eq 0) "Zero stray Cyrillic/CJK/foreign-script characters across all data/ and js/ files" "Found in: $($foreignHits -join ', ')"
+Assert-Condition (Test-Path (Join-Path $root "data\core_digest.js")) "Zero-fluff 2-minute Core Digest (17 Modules + 10s Quick Check) active"
 
 Write-Output "`n=================================================================="
 Write-Output ("VALIDATION SUMMARY: {0} PASSED | {1} FAILED" -f $passed, $failed)

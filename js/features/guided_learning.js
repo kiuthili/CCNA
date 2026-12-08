@@ -103,14 +103,20 @@
       return { step: 3, optional: false };
     }
     if (
-      id.includes("beginner") ||
       id.includes("visual") ||
-      id.includes("std-intro") ||
-      text.includes("nhập môn") ||
-      text.includes("ảnh thiết bị") ||
-      text.includes("mục tiêu")
+      text.includes("ảnh thiết bị")
     ) {
       return { step: 1, optional: false };
+    }
+    if (
+      id.includes("beginner") ||
+      id.includes("std-intro") ||
+      text.includes("nhập môn") ||
+      text.includes("mục tiêu")
+    ) {
+      // Long-form intro blocks are replaced in Step 1 by the crisp Core Digest;
+      // keep them as optional deep-read in Step 2 (and always visible in Full Page mode)
+      return { step: 2, optional: true };
     }
     if (
       id.includes("glossary") ||
@@ -129,6 +135,42 @@
 
   function buildQuickSummaryCardHtml(mod) {
     if (!mod) return "";
+    const digest = window.CCNA_CORE_DIGEST && window.CCNA_CORE_DIGEST[mod.id];
+    if (digest) {
+      const compareRows = (digest.compare || [])
+        .map(([k, v]) => `<tr><td><strong>${k}</strong></td><td>${v}</td></tr>`)
+        .join("");
+      const cmdsHtml = (digest.mustKnowCmds || [])
+        .map((c) => `<code class="inline-code">${c}</code>`)
+        .join(" ");
+      const qc = digest.quickCheck;
+      const qcHtml = qc ? `
+        <div class="digest-quick-check" id="digest-quick-check">
+          <div class="dqc-q">⚡ <strong>Kiểm tra nhanh 10 giây:</strong> ${qc.q}</div>
+          <div class="dqc-opts">
+            ${qc.opts.map((o, i) => `<button type="button" class="dqc-btn" data-dqc-idx="${i}">${o}</button>`).join("")}
+          </div>
+          <div class="dqc-fb" id="dqc-fb" hidden></div>
+        </div>
+      ` : "";
+
+      return `
+        <div class="core-digest-card" id="guided-eli5-card">
+          <div class="digest-top-badge">💡 HIỂU CỐT LÕI TRONG 2 PHÚT — KHÔNG LAN MAN</div>
+          <div class="digest-oneliner">🎯 ${digest.oneLiner}</div>
+          <div class="digest-analogy"><strong>🧠 Hình dung đời thường:</strong> ${digest.analogy}</div>
+          <div class="digest-section-lbl">📌 Chỉ cần nhớ đúng ${digest.bullets.length} ý này:</div>
+          <ul class="digest-bullets">${digest.bullets.map((b) => `<li>${b}</li>`).join("")}</ul>
+          ${compareRows ? `
+            <div class="digest-section-lbl">⚔️ Phân biệt nhanh cái hay nhầm:</div>
+            <table class="tech-table digest-mini-table"><tbody>${compareRows}</tbody></table>
+          ` : ""}
+          ${cmdsHtml ? `<div class="digest-cmds"><strong>⌨️ Ghi nhớ nhanh:</strong> ${cmdsHtml}</div>` : ""}
+          ${qcHtml}
+        </div>
+      `;
+    }
+
     const concepts = (mod.keyConcepts_vi || mod.keyConcepts || []).slice(0, 3);
     const bullets = concepts.map((c) => {
       const term = typeof c === "string" ? c : (c.term || c.title || "");
@@ -251,6 +293,32 @@
     `;
 
     headerEl.insertAdjacentHTML("afterend", stepperHtml);
+
+    // Wire interactive 10-second Quick Check inside Core Digest card
+    const digestData = mod && window.CCNA_CORE_DIGEST && window.CCNA_CORE_DIGEST[mod.id];
+    if (digestData && digestData.quickCheck) {
+      const qc = digestData.quickCheck;
+      detailEl.querySelectorAll(".dqc-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.dqcIdx);
+          const ok = idx === qc.ans;
+          detailEl.querySelectorAll(".dqc-btn").forEach((b, i) => {
+            b.disabled = true;
+            if (i === qc.ans) b.classList.add("correct");
+            else if (i === idx && !ok) b.classList.add("wrong");
+          });
+          const fb = detailEl.querySelector("#dqc-fb");
+          if (fb) {
+            fb.hidden = false;
+            fb.className = `dqc-fb ${ok ? "ok" : "err"}`;
+            fb.innerHTML = `${ok ? "✅ <strong>Chính xác!</strong>" : "💡 <strong>Chưa đúng lắm:</strong>"} ${qc.why}`;
+          }
+          if (ok && typeof window.awardCcnaXp === "function") {
+            window.awardCcnaXp(10, "Hiểu đúng cốt lõi!");
+          }
+        });
+      });
+    }
 
     const footerHtml = `
       <div class="guided-step-footer" id="guided-step-footer">
