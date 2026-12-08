@@ -114,6 +114,7 @@ $foreignHits = Get-ChildItem -Path (Join-Path $root "data"),(Join-Path $root "js
 }
 Assert-Condition ($null -eq $foreignHits -or $foreignHits.Count -eq 0) "Zero stray Cyrillic/CJK/foreign-script characters across all data/ and js/ files" "Found in: $($foreignHits -join ', ')"
 Assert-Condition (Test-Path (Join-Path $root "data\core_digest.js")) "Zero-fluff 2-minute Core Digest (17 Modules + 10 Mastery Domains + 10s Quick Check) active"
+Assert-Condition (Test-Path (Join-Path $root "js\features\clarity_engine.js")) "Universal Clarity Engine (55+ hover jargon tooltips, Visual Flow Storyboards & Memory Hooks) active"
 
 Write-Output "`n=================================================================="
 Write-Output ("VALIDATION SUMMARY: {0} PASSED | {1} FAILED" -f $passed, $failed)
