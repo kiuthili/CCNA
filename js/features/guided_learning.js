@@ -219,7 +219,7 @@
 
   // Streamline long-form concept paragraphs in Step 2 (Add "Xem chi tiết ▾" on >260 char items)
   function streamlineLongConceptItems(detailEl) {
-    detailEl.querySelectorAll("#sec-block-overview .concept-list li, #sec-block-overview ul li").forEach((li) => {
+    detailEl.querySelectorAll("#sec-block-heading-overview .concepts-list li, #sec-block-heading-overview ul li").forEach((li) => {
       if (li.dataset.streamlined === "1") return;
       const fullText = li.textContent || "";
       if (fullText.length < 270) return;
@@ -333,7 +333,7 @@
     enhanceMasteryDomainsWithDigest(detailEl);
 
     // Only apply 4-Step Guided Mode to Theory Module pages
-    const isTheoryModule = !!detailEl.querySelector("#sec-block-overview, #sec-block-quiz") &&
+    const isTheoryModule = !!detailEl.querySelector("#sec-block-heading-overview, #sec-block-heading-quiz") &&
       (typeof currentMode === "undefined" || currentMode === "modules") &&
       (!window.currentAcademySection || window.currentAcademySection === "modules" || window.currentAcademySection === "fundamentals");
 
@@ -471,7 +471,7 @@
     };
     schedule();
     const obs = new MutationObserver(() => {
-      if (!detail.querySelector("#guided-bar-wrap")) schedule();
+      schedule();
     });
     obs.observe(detail, { childList: true });
   }
